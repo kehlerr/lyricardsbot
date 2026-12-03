@@ -15,7 +15,7 @@ logger = logging.getLogger(APP_NAME)
 
 class SongGeniusRepository:
 
-    SEARCH_PATH = "https://genius.com/api/search/multi/"
+    SEARCH_PATH = "https://api.genius.com/search"
     ALLOWED_HIT_TYPES = ("song", "lyric")
 
     def __init__(self, genius_token: str | None = None) -> None:
@@ -28,17 +28,20 @@ class SongGeniusRepository:
             logger.warning(f"No search data found for query: {query}")
             return None
 
-        song_data = {}
-        for section in search_data.get("sections", []):
-            for hit in section.get("hits", []):
-                if hit.get("type") not in self.ALLOWED_HIT_TYPES:
-                    continue
+        logger.debug(f"Got search_data: {search_data}")
 
-                song_data = hit.get("result", {})
+        song_data = {}
+        for hit in search_data.get("hits", []):
+            if hit.get("type") not in self.ALLOWED_HIT_TYPES:
+                continue
+
+            result = hit.get("result", {})
+            if "id" in result:
+                song_data = result
                 break
 
-        if not song_data or "id" not in song_data:
-            logger.warning("Not found song in sections")
+        if not song_data:
+            logger.warning("Not found song in search hits")
             return None
 
         song = Song.from_genius(song_data)
@@ -50,7 +53,7 @@ class SongGeniusRepository:
 
         song_data_response = await self.client_raw.get(self.SEARCH_PATH, params={"q": clean_query})
         if song_data_response.status_code != 200:
-            logger.error(f"API Genius error: {song_data_response.status_code}")
+            logger.error(f"API Genius error: {song_data_response.status_code}\n{song_data_response.text}")
             return None
 
         try:

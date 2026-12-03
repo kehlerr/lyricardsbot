@@ -36,19 +36,25 @@ WEBHOOK_ENDPOINT_URL = f"{WEBHOOK_URI}{WEBHOOK_ENDPOINT}"
 WEBHOOK_SECRET = config("LYRICARDSBOT_WEBHOOK_SECRET")
 
 
-GENIUS_API_TOKEN = config("GENIUS_API_TOKEN", cast=str)
+GENIUS_API_TOKEN = config("GENIUS_API_TOKEN", default="", cast=str)
 
 
 _GENIUS_HEADERS_DEFAULT = {
     "accept": "application/json, text/plain, */*",
-    "X-Requested-With": "XMLHttpRequest",
-    "referer": "https://genius.com/search/embed",
-    "priority": "u=1, i",
-    "sec-fetch-site": "same-origin",
-    "sec-fetch-mode": "cors",
-    "sec-fetch-dest": "empty",
-    "sec-ch-ua-mobile": "?0",
     "accept-language": "en-US,en;q=0.9,ru;q=0.8",
+    "Authorization": f"Bearer {GENIUS_API_TOKEN}",
+    "priority": "u=1, i",
+    "referer": "https://genius.com/search/embed",
+    "sec-ch-ua": '"Chromium";v="152", "Not?A_Brand";v="24", "Google Chrome";v="152"',
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": '"Linux"',
+    "sec-fetch-dest": "empty",
+    "sec-fetch-mode": "cors",
+    "sec-fetch-site": "same-origin",
+    "user-agent": (
+        "Mozilla/5.0 (X11; Linux x86_64) " "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"
+    ),
+    "x-requested-with": "XMLHttpRequest",
 }
 
 _GENIUS_HEADERS_CUSTOM: dict[str, str] = json.loads(config("GENIUS_HEADERS", cast=str, default="{}"))
